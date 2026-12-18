@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de cuota fija de agua</title>
+<meta name="description" content="Calcula el tope legal de tu cuota fija de agua según la Ley de Ingresos de Zapopan 2026: casa, lote, local, jardín, albercas, descuentos y consumo equivalente en m³.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora de cuota fija de agua">
+<meta property="og:description" content="Calcula el tope legal de tu cuota fija de agua según la Ley de Ingresos de Zapopan 2026, con descuentos y consumo equivalente en m³.">
+<meta property="og:url" content="https://miramontesj.github.io/cuota-agua/">
+<meta property="og:image" content="https://miramontesj.github.io/cuota-agua/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_MX">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Calculadora de la cuota fija mensual de agua potable y alcantarillado según la Ley de Ingresos de Zapopan 2026. Se elige el tipo de predio (casa unifamiliar, lote baldío, local comercial u oficinas, o áreas verdes comunes), se capturan recámaras, baños, metros de jardín, albercas con o sin purificación, fuentes y giro del local, elige su perfil (jubilado, 60 años o más) y la forma de pago mensual o anual. Muestra la cuota regular dividida en cuota fija base y excedente, luego los descuentos y el total a pagar, en un diseño azul agua.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07182a);--ink:light-dark(#0c1b2a,#e8f2fb);--deep:light-dark(#0b4f8a,#0e3f6e);--aqua:light-dark(#e3f3fc,#0d2a44);--line:light-dark(#c9dfef,#1f4466);--acc:light-dark(#b34700,#ff9a4d);--accb:#ff7a1a;--mut:light-dark(#4a6175,#9db6cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.top{background:var(--deep);color:#fff}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.top p{margin:0;max-width:62ch;color:#d6e9f8}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend{font-weight:800;font-size:20px;margin-bottom:10px;padding:0}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tipos label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:8px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;background:var(--bg)}
+.tipos input{position:absolute;opacity:0;pointer-events:none}
+.tipos input:checked+span{color:#fff}
+.tipos label:has(input:checked){background:var(--deep);border-color:var(--deep);color:#fff}
+.tipos label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row label{flex:1 1 220px}
+.row small{display:block;color:var(--mut);font-size:14px}
+.num{display:flex;align-items:center;gap:6px}
+.num button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--aqua);color:var(--ink);font:800 20px Figtree,sans-serif;cursor:pointer}
+input[type=number]{width:96px;height:44px;font:600 16px Figtree,sans-serif;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--deep)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{flex:none;margin-top:2px}
+select{height:44px;font:600 16px Figtree,sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.res{background:var(--aqua);border-radius:18px;padding:clamp(18px,3vw,28px)}
+@media(max-width:820px){.res{position:static}}
+.res h2{margin:0;font-size:18px;color:var(--mut);font-weight:600}
+.big{overflow-wrap:anywhere;font-size:clamp(32px,7vw,64px);font-weight:800;line-height:1;margin:6px 0 4px;color:var(--deep)}
+:root[data-theme=dark] .big{color:#7cc4f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:#7cc4f5}}
+.anual{font-size:18px;margin:0 0 16px}
+.anual b{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;padding-left:10px;font-weight:600}
+tr.neg td:last-child{color:var(--acc)}
+tr.tot td{border-bottom:0;font-weight:800;font-size:17px}
+.ref{color:var(--mut);font-size:13px;display:block}
+.nota{font-size:14px;color:var(--mut);margin-top:16px}
+.hide{display:none}
+.reset{margin-top:14px;height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--deep);background:transparent;color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+footer{font-size:14px;color:var(--mut)}
+.info{font-size:14px;color:var(--mut);margin:0 0 8px;max-width:70ch}
+.pagar{margin-top:18px;background:var(--deep);color:#fff;border-radius:14px;padding:16px}
+.pagar h2{color:#d6e9f8;margin:0}.pagar p{margin:6px 0 0;color:#d6e9f8;font-size:14px}
+.eqv{border-top:1px solid rgba(255,255,255,.3);padding-top:10px;margin-top:10px!important}.eqv b{color:#fff;font-size:18px}
+.big2{overflow-wrap:anywhere;font-size:clamp(30px,6vw,52px);font-weight:800;line-height:1.05}
+.aviso{font-size:14px;color:var(--acc);margin:8px 0 0}
+.tipos small{font-weight:400;font-size:13px}
+.pago{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dsc{margin:20px 0 0;padding:16px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+.dsc legend{font-size:18px;padding:0 6px}.dsc .row{border-bottom:0;padding-top:0}
+.lbl{font-weight:600;margin:6px 0 8px}
+.dlist{margin-top:12px}.dlist div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dlist b{color:var(--acc);white-space:nowrap}.dlist .ah b{color:var(--ink)}.dlist .ah{font-weight:800;border-bottom:0}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:0 0 12px}
+.bar span{display:block;height:100%}#bb,.dot.b{background:var(--deep)}#be,.dot.e{background:var(--accb)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.split div{background:var(--bg);border-radius:12px;padding:12px}
+.split strong{display:block;font-size:clamp(18px,5.5vw,26px);overflow-wrap:anywhere;font-weight:800;line-height:1.2}
+.split small{display:block;color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.sub{font-weight:800;font-size:16px;margin:18px 0 0}
+details.giro{margin-top:14px;border:2px solid var(--line);border-radius:14px;padding:0 14px}
+details.giro summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;list-style-position:inside}
+details.giro summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+details.giro[open]{padding-bottom:6px}
+.tarif{font-size:14px;margin:0 0 22px}
+.tarif summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;color:var(--deep)}
+:root[data-theme=dark] .tarif summary{color:#7cc4f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tarif summary{color:#7cc4f5}}
+.tarif ul{margin:6px 0 0;padding-left:20px}.tarif li{margin:4px 0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+/* tableta */
+@media(min-width:821px) and (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* celular */
+@media(max-width:560px){
+ body{font-size:16px}
+ .row{padding:14px 0}
+ .row label{flex-basis:100%}
+ .row>input[type=number],.row>select{width:100%}
+ .num{width:100%}.num input{flex:1}
+ .tipos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .res{border-radius:14px;margin-inline:calc(-1*max(5vw,16px) + 8px)}
+ td{font-size:14px}
+}
+@media(max-width:360px){.split{grid-template-columns:minmax(0,1fr)}.tipos{grid-template-columns:minmax(0,1fr)}}
+#mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--deep);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+#mini>span{flex:1 1 auto;min-width:0}#mini b{flex:none}
+@media(max-width:400px){#mini{padding-left:12px;padding-right:12px}#mini b{font-size:19px!important}#mini small{font-size:12px!important}}
+#mini small{display:block;font-size:13px;font-weight:400;color:#d6e9f8;line-height:1.3}
+#mini b{font-size:22px;font-weight:800;white-space:nowrap}#mini.off{display:none}body{padding-bottom:72px}
+@media(min-width:821px){#mini{left:auto;right:max(16px,calc((100vw - 1240px)/2));bottom:16px;border-radius:14px;min-width:340px;padding:10px 18px}#mini b{font-size:26px}}
+@media(hover:hover){.num button:hover,.tipos label:hover{border-color:var(--deep)}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Calculadora de cuota fija de agua</h1>
+<p>Calcula la cuota fija máxima de agua, drenaje y saneamiento para un predio del Condominio "X". Según el Contrato de Concesión CO-0743/2026 (cl. 2ª-1-X), la concesionaria no puede cobrar más que la Ley de Ingresos de Zapopan 2026 (art. 90-A). Los tipos de predio y su uso siguen la escritura del condominio.</p>
+</div></header>
+
+<main class="band"><form id="f" class="wrap grid" autocomplete="off">
+<div>
+<fieldset>
+<legend>Tipo de predio</legend>
+<div class="tipos">
+<label><input type="radio" name="tipo" id="t-lote" value="lote"><span>Lote baldío</span></label>
+<label><input type="radio" name="tipo" id="t-casa" value="casa" checked><span>Casa habitación</span></label>
+<label><input type="radio" name="tipo" id="t-com" value="com"><span>Local comercial u oficinas</span></label>
+<label><input type="radio" name="tipo" id="t-ac" value="ac"><span>Áreas verdes comunes</span></label>
+</div>
+</fieldset>
+
+<fieldset id="g-casa">
+<legend>Casa habitación unifamiliar</legend>
+<p class="info">La escritura del condominio destina los lotes solo a casas unifamiliares. Por eso no se considera uso comercial dentro de la casa.</p>
+<div class="row"><label for="rec">Recámaras<small>Cualquier cuarto que no sea cocina, comedor o sala</small></label>
+<div class="num"><button type="button" data-d="-1" data-t="rec" aria-label="Menos recámaras">−</button><input type="number" id="rec" min="1" max="20" value="4"><button type="button" data-d="1" data-t="rec" aria-label="Más recámaras">+</button></div></div>
+<div class="row"><label for="ban">Baños<small>Todo espacio con uno o más muebles sanitarios</small></label>
+<div class="num"><button type="button" data-d="-1" data-t="ban" aria-label="Menos baños">−</button><input type="number" id="ban" min="1" max="20" value="4"><button type="button" data-d="1" data-t="ban" aria-label="Más baños">+</button></div></div>
+</fieldset>
+
+<fieldset id="g-com" class="hide">
+<legend>Local comercial u oficinas</legend>
+<p class="info">La escritura solo permite un local comercial y un predio para oficinas dentro del condominio. Captura la superficie construida del local.</p>
+<div class="row"><label for="sup">Superficie del local (m²)<small>Hasta 50 m²: −50%; hasta 75 m²: −25%; hasta 100 m²: −15%</small></label>
+<input type="number" id="sup" min="0" max="100000" step="1" value="120"></div>
+<label class="chk"><input type="checkbox" id="coc"><span>Tiene cocineta<small class="ref">+$893 · art. 90-A-II-a-1</small></span></label>
+<div class="row"><label for="sanc">Sanitarios comunes<small>Uno por cada 3 salidas sanitarias de uso común · +$893 c/u</small></label>
+<div class="num"><button type="button" data-d="-1" data-t="sanc" aria-label="Menos sanitarios comunes">−</button><input type="number" id="sanc" min="0" max="50" value="0"><button type="button" data-d="1" data-t="sanc" aria-label="Más sanitarios comunes">+</button></div></div>
+<details class="giro" id="giro">
+<summary>Giro del local (solo si aplica)</summary>
+<p class="info">Si el local tiene alguno de estos giros, la Ley suma un cargo por cada salida o equipo (Ley de Ingresos 2026, art. 90-A-V a X). La reducción por superficie no aplica a estos cargos. Hoteles, moteles, autobaños y mercados no se incluyen porque la escritura solo permite comercio y oficinas en los predios designados para ello.</p>
+<div class="row"><label for="fre">Comida o bebidas: fregaderos, tarjas, lavaloza y barras<small>$895 por salida · art. 90-A-VII</small></label>
+<input type="number" id="fre" min="0" max="50" step="1" value="0"></div>
+<div class="row"><label for="lav">Lavandería o tintorería: máquinas o válvulas<small>$1,333 c/u · art. 90-A-VI</small></label>
+<input type="number" id="lav" min="0" max="50" step="1" value="0"></div>
+<div class="row"><label for="rega">Gimnasio o club: regaderas<small>$2,347 c/u · art. 90-A-VIII-a</small></label>
+<input type="number" id="rega" min="0" max="50" step="1" value="0"></div>
+<div class="row"><label for="vapi">Vapor individual<small>$1,643 c/u · art. 90-A-VIII-b</small></label>
+<input type="number" id="vapi" min="0" max="20" step="1" value="0"></div>
+<div class="row"><label for="vapg">Vapor general<small>$4,701 c/u · art. 90-A-VIII-c</small></label>
+<input type="number" id="vapg" min="0" max="20" step="1" value="0"></div>
+<div class="row"><label for="sanp">Sanitarios de uso público: muebles o salidas<small>$897 c/u · art. 90-A-X</small></label>
+<input type="number" id="sanp" min="0" max="50" step="1" value="0"></div>
+<div class="row"><label for="cal">Caldera (potencia)<small>Cuota por caldera · art. 90-A-V</small></label>
+<select id="cal">
+<option value="">Sin caldera</option>
+<option value="1061">Hasta 10 C.V. · $1,061</option>
+<option value="2052">Más de 10 y hasta 20 C.V. · $2,052</option>
+<option value="5186">Más de 20 y hasta 50 C.V. · $5,186</option>
+<option value="7300">Más de 50 y hasta 100 C.V. · $7,300</option>
+<option value="9428">Más de 100 y hasta 150 C.V. · $9,428</option>
+<option value="11547">Más de 150 y hasta 200 C.V. · $11,547</option>
+<option value="13538">Más de 200 y hasta 250 C.V. · $13,538</option>
+<option value="15551">Más de 250 y hasta 300 C.V. · $15,551</option>
+<option value="17900">De 301 C.V. en adelante · $17,900</option>
+</select></div>
+<p class="info">Un uso comercial que no esté en esta lista se cobra estimando su consumo con la tarifa de servicio medido de otros usos (Ley de Ingresos 2026, art. 90-A-XIII).</p>
+</details>
+</fieldset>
+
+<fieldset id="g-ac" class="hide">
+<legend>Áreas verdes comunes del condominio</legend>
+<p class="info">Captura la superficie total de las áreas verdes comunes del condominio. Si la concesionaria las cobra, sería a $6 por m² como jardín (Ley de Ingresos 2026, art. 90-A-XII-b). Es un punto a negociar.</p>
+<div class="row"><label for="acm">Superficie de áreas verdes comunes (m²)<small>$6 por m² · art. 90-A-XII-b</small></label>
+<input type="number" id="acm" min="0" max="100000" step="0.01" value="3276.37"></div>
+</fieldset>
+
+<fieldset id="g-lote" class="hide">
+<legend>Lote baldío</legend>
+<label class="chk"><input type="checkbox" id="sincons"><span>No consume agua ni descarga al drenaje<small class="ref">Paga la mitad · art. 90-A-XIV-a</small></span></label>
+</fieldset>
+
+<fieldset id="g-extra">
+<legend>Jardín, albercas y fuentes del predio</legend>
+<p class="info">Se cobran en cualquier tipo de predio (Ley de Ingresos 2026, art. 90-A-XII). El reglamento exige que el frente de cada casa tenga al menos 30% de área ajardinada, así que ese jardín también cuenta.</p>
+<div class="row"><label for="jar">Jardín o área verde (m²)<small>$6 por m² · art. 90-A-XII-b. Captura los m² de jardín de tu predio.</small></label>
+<input type="number" id="jar" min="0" max="100000" step="0.01" value="76.8"></div>
+<p class="sub">Albercas, chapoteaderos y espejos de agua</p>
+<p class="info">Captura la capacidad en m³ (largo × ancho × profundidad promedio). Si tienes varios, suma sus capacidades en la opción que corresponda.</p>
+<div class="row"><label for="alb">Con equipo de purificación y retorno (m³)<small>$14 por m³ de capacidad · art. 90-A-XII-a-1</small></label>
+<input type="number" id="alb" min="0" max="5000" step="0.1" value="0"></div>
+<div class="row"><label for="albs">Sin equipo de purificación y retorno (m³)<small>Consumo estimado: capacidad × 4 al mes, con la tarifa de servicio medido de otros usos · art. 90-A-XII-a-2 y 90-B-III</small></label>
+<input type="number" id="albs" min="0" max="5000" step="0.1" value="0"></div>
+<details class="tarif">
+<summary>¿Qué se cobra y qué no?</summary>
+<ul>
+<li><b>Con purificación y retorno:</b> $14 por m³ de capacidad al mes. Una alberca de 40 m³ paga $560 (Ley de Ingresos 2026, art. 90-A-XII-a-1).</li>
+<li><b>Sin purificación y retorno:</b> se supone que se llena 4 veces al mes. Una de 40 m³ se cobra como 160 m³ de consumo no doméstico: $6,681 al mes (Ley de Ingresos 2026, art. 90-A-XII-a-2 y 90-B-III). El recibo bimestral es el doble.</li>
+<li><b>Alberca vacía y sin uso:</b> no se cobra, pero la Hacienda Municipal y Permisos y Licencias deben certificarlo por escrito. Llenarla una sola vez ya genera el cobro (Ley de Ingresos 2026, art. 90-A-XII-a).</li>
+<li><b>Capacidad:</b> la verifican físicamente servidores del municipio y dejan constancia escrita (Ley de Ingresos 2026, art. 90-A-XII-a).</li>
+<li><b>Chapoteaderos, espejos de agua y similares:</b> pagan igual que una alberca, según tengan o no equipo de retorno.</li>
+<li><b>Jardín:</b> $6 por m² (art. 90-A-XII-b). <b>Fuentes:</b> $228 con retorno o $1,127 sin retorno, cada una (art. 90-A-XII-c).</li>
+<li>Todo esto se cobra en cualquier tipo de predio, doméstico o no (Ley de Ingresos 2026, art. 90-A-XII).</li>
+</ul>
+</details>
+<p class="sub">Fuentes</p>
+<div class="row"><label for="fcr">Fuentes con equipo de retorno<small>$228 c/u · art. 90-A-XII-c-1</small></label>
+<input type="number" id="fcr" min="0" max="50" step="1" value="0"></div>
+<div class="row"><label for="fsr">Fuentes sin equipo de retorno<small>$1,127 c/u · art. 90-A-XII-c-2</small></label>
+<input type="number" id="fsr" min="0" max="50" step="1" value="0"></div>
+</fieldset>
+
+<fieldset>
+<legend>Servicios incluidos</legend>
+<p class="info">La concesionaria presta agua potable, drenaje, alcantarillado y saneamiento con sus propios pozos y planta de tratamiento (Contrato CO-0743/2026, cl. 1ª y 2ª-1-I a IV). Por eso se calcula la cuota completa (100%), sin las reducciones del 75% o 25% de la Ley, que son para quien recibe solo una parte del servicio.</p>
+</fieldset>
+
+<p class="aviso" id="aviso-c" role="status"></p>
+<button type="button" class="reset" id="reset">Volver al ejemplo inicial</button>
+</div>
+
+<aside class="res" id="res">
+<h2>Cuota regular mensual (tope legal)</h2>
+<div class="big" id="reg">$0</div>
+<div class="bar" aria-hidden="true"><span id="bb"></span><span id="be"></span></div>
+<div class="split">
+<div><span class="dot b"></span>Cuota fija base<strong id="vb">$0</strong><small>Tarifa del tipo de predio</small></div>
+<div><span class="dot e"></span>Excedente<strong id="ve">$0</strong><small id="de"></small></div>
+</div>
+<table><tbody id="det"></tbody></table>
+<fieldset class="dsc">
+<legend>Descuentos</legend>
+<div class="row"><label for="perfil">Perfil del propietario o habitante<small>−50% en la casa donde vive (Ley de Ingresos 2026, art. 90-A-XV). La concesionaria debe sujetarse a esa Ley (Contrato CO-0743/2026, cl. 2ª-1-XXV). Si aplica más de uno, solo cuenta uno.</small></label>
+<select id="perfil">
+<option value="">Ninguno</option>
+<option value="jub">Persona jubilada</option>
+<option value="pen">Persona pensionada</option>
+<option value="viu">Persona viuda</option>
+<option value="dis">Persona con discapacidad</option>
+<option value="60">Persona de 60 años o más</option>
+</select></div>
+<p class="aviso hide" id="avperf">El descuento por perfil solo aplica a casa habitación.</p>
+
+<p class="lbl">Forma de pago</p>
+<div class="tipos pago">
+<label><input type="radio" name="pago" id="p-mes" value="mes" checked><span>Mensual</span></label>
+<label><input type="radio" name="pago" id="p-anual" value="anual"><span>Anual anticipado<br><small>−10% antes del 1 de marzo</small></span></label>
+</div>
+</fieldset>
+<div class="dlist" id="dlist"></div>
+<div class="pagar" id="pagar">
+<h2 id="tp-t">Total a pagar al mes</h2>
+<div class="big2" id="tp" aria-live="polite">$0</div>
+<p id="tp-s"></p>
+<p class="eqv" id="tp-m"></p>
+</div>
+<p class="nota" id="nota"></p>
+</aside>
+</form></main>
+<a id="mini" href="#pagar" aria-hidden="true" tabindex="-1"><span><span id="mini-t">Total al mes</span><small id="mini-m"></small></span><b id="mini-v">$0</b></a>
+
+<footer class="band"><div class="wrap">
+<p>Fuentes: escritura del condominio (tipos y usos de predio, áreas comunes). Contrato de Concesión CO-0743/2026 (servicios prestados, tope de tarifa y sujeción a la Ley de Ingresos). Ley de Ingresos del Municipio de Zapopan 2026, art. 90, apartado A (tarifas y descuentos). Es una estimación: la cuota real depende de los datos registrados en el padrón de usuarios. El ejemplo inicial es una casa de 4 recámaras y 4 baños con 76.8 m² de jardín.</p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LIM={acm:[0,100000,0],rec:[1,20,1],ban:[1,20,1],sanc:[0,50,1],fcr:[0,50,1],fsr:[0,50,1],sup:[0,100000,0],jar:[0,100000,0],alb:[0,5000,0],albs:[0,5000,0],fre:[0,50,1],lav:[0,50,1],rega:[0,50,1],vapi:[0,20,1],vapg:[0,20,1],sanp:[0,50,1]};
+const TOU=[332,332,332,332,332,332,332,339,350,363,376,392,406,417,423,438,451,456,472,483,503,519,532,554,566,581,594,605,620,634,646,659,675,685,699,711,725,740,751,767,776,790,810,827,847,867,890,910,933,955,986,1041,1091,1133,1190,1252,1312,1374,1433,1492,1553,1611,1673,1731,1792,1854,1912,1973,2033,2093,2153,2171,2232,2294,2350,2407,2470,2525,2585,2646,2705,2762,2823,2882,2891,2949,3009,3064,3125,3181,3239,3298,3358,3417,3473,3532,3590,3646,3706,3766,3822,3880,3938,4003,4064,4106,4162,4219,4275,4337,4399,4445,4502,4560,4615,4675,4728,4787,4846,4989,5049,5106,5163,5222,5279,5339,5395,5453,5482,5511,5538,5566,5596,5624,5651,5680,5709,5737,5765,5793,5822,5851,5878,5906,5935,5964,5986,6038,6093,6146,6199,6252,6308,6360,6415,6466,6522,6573,6627,6681,6735,6788,6839,6894,7000,7002,7052,7105,7160,7214,7266,7322,7372,7425,7478,7534,7586,7639,7689,7745,7798,7849,7904,7958,8010,8063,8118,8169,8222,8277,8330,8382,8436,8489,8540,8597,8648,8702,8754,8809,8862,8914,8968,9053,9073,9127,9181,9234,9286,9339,9393,9444,9499,9552,9606,9659,9710,9763,9819,9871,9920,9978,10029,10084,10135,10191,10242,10297,10350,10404,10457,10507,10562,10616,10669,10723,10774,10829,10881,10933,10987,11040,11094,11146,11202,11254,11306,11357,11414,11466];
+const TDO=[53,53,53,64,73,82,83,83,87,92,95,108,114,123,131,138,149,158,166,174,184,194,200,209,216,233,246,260,277,293,318,336,354,371,405,422,447,466,489,508,530,553,580,604,633,658,685,718,740,762,781,806,827,856,893,918,940,967,986,1013,1048,1070,1094,1117,1144,1167,1189,1211,1242,1274,1312,1346,1382,1416,1447,1481,1516,1542,1566,1592,1618,1643,1668,1697,1720,1745,1770,1797,1824,1849,1870,1899,1924,1948,1976,2001,2025,2051,2074,2105,2140,2180,2219,2261,2298,2333,2374,2413,2449,2491,2527,2569,2606,2648,2685,2727,2760,2803,2842,2881,3032,3076,3116,3155,3195,3239,3280,3318,3358,3398,3441,3478,3520,3558,3600,3639,3681,3722,3765,3802,3840,3884,3926,4008,4046,4085,4086,4124,4168,4207,4248,4288,4329,4371,4403,4448,4490,4530,4567,4611,4652,4689,4736,4773,4816,4852,4897,4933,4970,5016,5059,5095,5141,5176,5217,5257,5298,5340,5377,5424,5466,5500,5541,5581,5623,5662,5703,5739,5783,5819,5865,5905,5946,5989,6030,6064,6107,6147,6183,6226,6269,6290,6314,6352,6393,6484,6471,6514,6552,6594,6630,6675,6710,6751,6790,6838,6874,6921,6957,6996,7038,7076,7120,7157,7196,7240,7278,7315,7360,7404,7442,7482,7525,7564,7603,7641,7686,7727,7765,7804,7843,7882,7926,7967,8007,8045,8090,8130,8170,8210];
+function equiv(v,dom){let b=0;const T=dom?TDO:TOU;for(let m=1;m<=250;m++)if(T[m-1]<=v+1e-9)b=m;if(v>=11517-1e-9)b=Math.max(b,250+Math.floor((v-11466)/51+1e-9));return b}
+const otros=m=>m<=0?0:m<=250?TOU[m-1]:11466+51*(m-250);
+const CAL={1061:'hasta 10 C.V.',2052:'más de 10 y hasta 20 C.V.',5186:'más de 20 y hasta 50 C.V.',7300:'más de 50 y hasta 100 C.V.',9428:'más de 100 y hasta 150 C.V.',11547:'más de 150 y hasta 200 C.V.',13538:'más de 200 y hasta 250 C.V.',15551:'más de 250 y hasta 300 C.V.',17900:'301 C.V. o más'};
+const n=i=>{const [lo,hi,int]=LIM[i];let v=parseFloat($(i).value);if(!Number.isFinite(v))v=lo;v=Math.min(Math.max(lo,v),hi);if(int)v=Math.round(v);else v=Math.round(v*100)/100;return v};
+const c2=v=>Math.round((v+Math.sign(v)*1e-9)*100)/100;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mx=v=>'$'+(Math.round(v*100)/100).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pick=nm=>(document.querySelector('input[name='+nm+']:checked')||{}).value;
+const PERF={jub:'jubilación',pen:'pensión',viu:'viudez',dis:'discapacidad','60':'edad de 60 años o más'};
+
+function casa(r,b){
+  if(r<=2&&b<=1)return{v:95};
+  const a=204+155*Math.max(0,r-3)+155*Math.max(0,b-1);
+  const c=204+155*Math.max(0,r-2)+155*Math.max(0,b-2);
+  const useA=a<=c;
+  return{v:Math.min(a,c),base:useA?'3 recámaras y 1 baño':'2 recámaras y 2 baños',er:useA?Math.max(0,r-3):Math.max(0,r-2),eb:useA?Math.max(0,b-1):Math.max(0,b-2)};
+}
+const pl=(k,s,p)=>k+' '+(k===1?s:p);
+
+function calc(){
+  const t=pick('tipo')||'casa', pago=pick('pago')||'mes', L=[];
+  $('g-casa').classList.toggle('hide',t!=='casa');
+  $('g-com').classList.toggle('hide',t!=='com');
+  $('g-lote').classList.toggle('hide',t!=='lote');
+  $('g-ac').classList.toggle('hide',t!=='ac');
+  $('g-extra').classList.toggle('hide',t==='ac');
+  const perf=$('perfil').value;
+  $('avperf').classList.toggle('hide',!(perf&&t!=='casa'));
+  let nota='';
+  if(t==='casa'){
+    const r=n('rec'), b=n('ban'), k=casa(r,b);
+    if(k.base===undefined)L.push(['Hasta 2 recámaras y 1 baño','90-A-I-a-1',95,'b']);
+    else{
+      L.push(['Base: '+k.base,'90-A-I-a-2',204,'b']);
+      if(k.er)L.push([pl(k.er,'recámara excedente','recámaras excedentes')+' × $155','90-A-I-a-3',k.er*155,'e']);
+      if(k.eb)L.push([pl(k.eb,'baño excedente','baños excedentes')+' × $155','90-A-I-a-4',k.eb*155,'e']);
+      if(k.er+k.eb)nota='La Ley no dice contra qué base se cuentan las recámaras y baños excedentes; la calculadora usa la base que da la cuota menor.';
+    }
+  }else if(t==='com'){
+    L.push(['Local u oficina con sanitario privado','90-A-II-a',434,'b']);
+    if($('coc').checked)L.push(['Cocineta','90-A-II-a-1',893,'e']);
+    const sc=n('sanc');
+    if(sc)L.push([pl(sc,'sanitario común','sanitarios comunes')+' × $893','90-A-II-a-2',sc*893,'e']);
+    const sup=n('sup'), p=sup>0&&sup<=50?.5:sup>0&&sup<=75?.25:sup>0&&sup<=100?.15:0;
+    if(p)for(const x of L)x[2]*=1-p;
+    if(p)nota='Incluye la reducción del '+p*100+'% por superficie del local (Ley de Ingresos 2026, art. 90-A-II-a).';
+    const G=[['fre','salida','salidas',' de fregadero o barra × $895','90-A-VII',895],['lav','máquina','máquinas',' de lavandería × $1,333','90-A-VI',1333],['rega','regadera','regaderas',' × $2,347','90-A-VIII-a',2347],['vapi','vapor individual','vapores individuales',' × $1,643','90-A-VIII-b',1643],['vapg','vapor general','vapores generales',' × $4,701','90-A-VIII-c',4701],['sanp','mueble sanitario público','muebles sanitarios públicos',' × $897','90-A-X',897]];
+    for(const [id,s1,s2,tx,art,u] of G){const q=n(id);if(q)L.push([pl(q,s1,s2)+tx,art,q*u,'e'])}
+    const cv=$('cal').value;if(cv in CAL)L.push(['Caldera de '+CAL[cv],'90-A-V',+cv,'e']);
+  }else if(t==='ac'){
+    const m=n('acm');
+    L.push([m.toLocaleString('es-MX')+' m² de áreas verdes comunes × $6','90-A-XII-b',m*6,'b']);
+    nota='Cobrar las áreas verdes comunes no es obligatorio: conviene negociarlo con la concesionaria.';
+  }else{
+    const h=$('sincons').checked;
+    L.push(['Lote baldío'+(h?' sin consumo ni descarga (mitad)':''),'90-A-XIV-a',h?47.5:95,'b']);
+  }
+  const ex=t!=='ac', jar=ex?n('jar'):0, alb=ex?n('alb'):0, albs=ex?n('albs'):0, fcr=ex?n('fcr'):0, fsr=ex?n('fsr'):0;
+  if(jar)L.push([jar.toLocaleString('es-MX')+' m² de jardín × $6','90-A-XII-b',jar*6,'e']);
+  if(alb)L.push([alb.toLocaleString('es-MX')+' m³ de alberca con purificación × $14','90-A-XII-a-1',alb*14,'e']);
+  let mal=0;
+  if(albs){mal=Math.ceil(c2(albs*4));L.push([albs.toLocaleString('es-MX')+' m³ de alberca sin purificación × 4 = '+mal.toLocaleString('es-MX')+' m³ al mes (tarifa de servicio medido, otros usos)','90-A-XII-a-2 y 90-B-III',otros(mal),'e'])}
+  if(fcr)L.push([pl(fcr,'fuente','fuentes')+' con retorno × $228','90-A-XII-c-1',fcr*228,'e']);
+  if(fsr)L.push([pl(fsr,'fuente','fuentes')+' sin retorno × $1,127','90-A-XII-c-2',fsr*1127,'e']);
+  for(const x of L)x[2]=c2(x[2]);
+  for(let i=L.length-1;i>=0;i--)if(c2(L[i][2])===0&&L[i][3]==='e')L.splice(i,1);
+  if(albs){const con=c2(albs*14);nota=(nota?nota+' ':'')+'La alberca sin purificación se cobra como si se llenara 4 veces al mes ('+mal.toLocaleString('es-MX')+' m³). Con equipo de purificación y retorno pagaría '+mx(con)+' en lugar de '+mx(otros(mal))+'. Si está vacía y sin uso, no se cobra, pero el municipio debe certificarlo por escrito (Ley de Ingresos 2026, art. 90-A-XII-a).'}
+  if(t==='lote'&&jar+alb+albs+fcr+fsr>0)nota='Un lote con jardín, alberca o fuentes podría cobrarse con la tarifa de servicio medido de otros usos (Ley de Ingresos 2026, art. 90-A-XIV-a).';
+  const vb=L.filter(x=>x[3]==='b').reduce((a,x)=>a+x[2],0), ve=L.filter(x=>x[3]==='e').reduce((a,x)=>a+x[2],0), reg=c2(vb+ve);
+  // descuentos
+  const D=[]; let mes=reg;
+  if((perf in PERF)&&t==='casa'){const d=c2(mes*.5);D.push(['Descuento por '+PERF[perf]+' (−50%)','90-A-XV',-d]);mes-=d}
+  mes=c2(mes);let anual=c2(mes*12), tpT, tp, tpS;
+  if(pago==='anual'){
+    const d=c2(anual*.1);
+    tpT='Total a pagar al año'; tp=c2(anual-d);
+    tpS='Cuota del año '+mx(anual)+' − 10% por pago anticipado ('+mx(d)+'). Equivale a '+mx(tp/12)+' al mes.';
+  }else{
+    tpT='Total a pagar al mes'; tp=mes;
+    tpS='Al año: '+mx(mes*12)+'. Pagando el año antes del 1 de marzo: '+mx(c2(mes*12)-c2(mes*12*.1))+'.';
+  }
+  $('reg').textContent=mx(reg);
+  $('vb').textContent=mx(vb);$('ve').textContent=mx(ve);
+  $('bb').style.width=(reg>0?vb/reg*100:0)+'%';$('be').style.width=(reg>0?ve/reg*100:0)+'%';
+  $('de').textContent=t==='casa'?'Recámaras y baños excedentes, jardín, albercas y fuentes':t==='com'?'Cocineta, sanitarios comunes, giro, jardín, albercas y fuentes':t==='ac'?'No aplica':'Jardín, albercas y fuentes';
+  const row=(x,c)=>'<tr'+(c?' class="'+c+'"':'')+'><td>'+esc(x[0])+'<span class="ref">Ley de Ingresos 2026, art. '+x[1]+'</span></td><td>'+(x[2]<0?'−':'')+mx(Math.abs(x[2]))+'</td></tr>';
+  let h=L.map(x=>row(x)).join('')+'<tr class="tot"><td>Cuota regular mensual</td><td>'+mx(reg)+'</td></tr>';
+  $('det').innerHTML=h;
+  $('tp-t').textContent=tpT;$('mini-t').textContent=tpT.replace(' a pagar','')+' · ver detalle';$('mini-v').textContent=mx(tp);$('tp').textContent=mx(tp);$('tp-s').textContent=tpS;
+  $('nota').textContent=nota;
+  {const dom=t!=='com', m=equiv(reg,dom), tb=dom?'uso doméstico':'otros usos', art=dom?'90-B-II':'90-B-III';
+   let h;
+   if(m<1)h='<b>Consumo equivalente: menos de 1 m³ al mes*</b><br>La cuota regular es menor que el cobro mínimo del servicio medido ('+mx(dom?53:332)+').';
+   else h='<b>Consumo equivalente: '+m.toLocaleString('es-MX')+' m³ al mes*</b> (≈ '+Math.round(m*1000/30).toLocaleString('es-MX')+' litros por día)<br>Con medidor, '+m.toLocaleString('es-MX')+' m³ costarían lo mismo o menos que la cuota regular de '+mx(reg)+'.';
+   h+='<br>*Antes de descuentos. Tabla de servicio medido de '+tb+', Ley de Ingresos 2026, art. '+art+(dom?'; arriba de 250 m³ se aplica la de otros usos':'')+'.';
+   if(t==='lote')h+=' La Ley no aplica el servicio medido a lotes baldíos (art. 90-B); es solo una referencia.';
+   if(t==='ac')h+=' Las áreas comunes de un condominio habitacional se cobran como uso doméstico (art. 90-B-II).';
+   $('tp-m').innerHTML=h;
+   $('mini-m').textContent=m<1?'Consumo equivalente: menos de 1 m³ al mes*':'Consumo equivalente: '+m.toLocaleString('es-MX')+' m³ al mes* (≈ '+Math.round(m*1000/30).toLocaleString('es-MX')+' litros por día)';}
+  const ds=[];
+  if((perf in PERF)&&t==='casa')ds.push(['Descuento por '+PERF[perf]+' (50%)','−'+mx(c2(reg*.5))+' al mes']);
+  else if(perf in PERF)ds.push(['Descuento por '+PERF[perf]+': no aplica','solo casa habitación']);
+  if(pago==='anual')ds.push(['Pago anual anticipado (10%)','−'+mx(c2(anual*.1))+' al año']);
+  const ah=pago==='anual'?c2(reg*12)-tp:c2(reg-mes);
+  $('dlist').innerHTML=ds.length?ds.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')+(ah>0?'<div class="ah"><span>Ahorro total</span><b>'+mx(ah)+(pago==='anual'?' al año':' al mes')+'</b></div>':''):'<div><span>Sin descuentos aplicados</span><b>$0.00</b></div>';
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-t]');if(!b)return;
+  const i=$(b.dataset.t), mn=parseFloat(i.min)||0, mxv=parseFloat(i.max)||Infinity;
+  i.value=Math.min(mxv,Math.max(mn,Math.round(parseFloat(i.value)||0)+parseFloat(b.dataset.d)));
+  i.dispatchEvent(new Event('input',{bubbles:true}));
+});
+$('f').addEventListener('input',calc);
+$('f').addEventListener('change',e=>{const i=e.target;if(i.id in LIM){const v=n(i.id);if(String(v)!==i.value){i.value=v;$('aviso-c').textContent='Ajusté «'+(i.labels?.[0]?.firstChild?.textContent||i.id).trim()+'» a '+v+' (rango permitido: '+LIM[i.id][0]+' a '+LIM[i.id][1].toLocaleString('es-MX')+(LIM[i.id][2]?', enteros':'')+').'}else $('aviso-c').textContent=''}calc()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').addEventListener('click',()=>{
+  $('f').reset();$('aviso-c').textContent='';for(const d of document.querySelectorAll('details'))d.open=false;
+  for(const i of document.querySelectorAll('#f input,#f select'))i.dispatchEvent(new Event('input',{bubbles:true}));
+  calc();
+});
+calc();
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es)$('mini').classList.toggle('off',e.isIntersecting)}).observe($('pagar'));
+}
+</script>
+</body>
+</html>
